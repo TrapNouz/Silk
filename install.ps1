@@ -1,5 +1,7 @@
 # Adds Silk to Zen's Mods page (or removes it with -Uninstall).
-param([string]$ProfilePath, [switch]$Uninstall)
+# -PagesOnly is for people who run Silk through Sine: it sets up only the web
+# page animations and removes the separate Zen mod copy.
+param([string]$ProfilePath, [switch]$Uninstall, [switch]$PagesOnly)
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 function Read-Utf8($p) { [IO.File]::ReadAllText($p, $utf8) }
@@ -35,7 +37,7 @@ if (Test-Path -LiteralPath $list) {
 # Remove first, so the mod is always last and its rules win over older mods.
 $mods.PSObject.Properties.Remove($mod.id)
 
-if ($Uninstall) {
+if ($Uninstall -or $PagesOnly) {
   if (Test-Path -LiteralPath $folder) { Remove-Item -LiteralPath $folder -Recurse -Force }
 } else {
   New-Item -ItemType Directory -Force -Path $folder | Out-Null
@@ -90,5 +92,6 @@ if ($Uninstall) {
   Write-Utf8 $userJs ($js + $pref + "`n")
 }
 
-if ($Uninstall) { Write-Host 'Silk removed. Restart Zen.' }
+if ($PagesOnly -and -not $Uninstall) { Write-Host 'Silk web page animations set up. Restart Zen.' }
+elseif ($Uninstall) { Write-Host 'Silk removed. Restart Zen.' }
 else { Write-Host 'Silk installed. Restart Zen, then look in Settings > Zen Mods.' }

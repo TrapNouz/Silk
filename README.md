@@ -13,7 +13,9 @@ Made for and tested on Zen 1.26b (Windows 11).
 1. Install [Sine](https://github.com/CosmoCreeper/Sine).
 2. In the Sine settings, add this repository: `TrapNouz/Silk`.
 
-Sine also loads the web page animations, so nothing else is needed.
+The web page animations are included. Sine cannot style websites in current Zen versions, so a small script (`silk.uc.js`) loads `pages.css` instead. Sine runs scripts only for mods from its store. If you add this repository by hand, the browser animations work, and `Install.cmd -PagesOnly` adds the web page ones.
+
+If you used Silk as a normal Zen mod before installing Sine, remove that copy first. Sine may list it without its files, and then it does nothing.
 
 ## Install without Sine (Windows)
 

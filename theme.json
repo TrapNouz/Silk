@@ -6,15 +6,32 @@
   "image": "https://raw.githubusercontent.com/TrapNouz/Silk/main/assets/showcase.png",
   "readme": "https://raw.githubusercontent.com/TrapNouz/Silk/main/README.md",
   "author": "TrapNouz",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "ai": "yes",
-  "fork": ["zen"],
-  "tags": ["animation", "blur", "chrome", "content"],
+  "fork": [
+    "zen"
+  ],
+  "tags": [
+    "animation",
+    "blur",
+    "chrome",
+    "content"
+  ],
   "style": {
     "chrome": "chrome.css",
     "content": "pages.css"
   },
   "preferences": "preferences.json",
   "createdAt": "2026-12-18",
-  "updatedAt": "2026-12-18"
+  "updatedAt": "2026-12-19T03:15:53Z",
+  "supportsUnload": true,
+  "scripts": {
+    "silk.uc.js": {
+      "name": "Web page animations",
+      "description": "Loads pages.css on websites.",
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  }
 }

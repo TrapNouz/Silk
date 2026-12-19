@@ -798,6 +798,14 @@
   }
 }
 
+/* Themes such as Nebula force their own search bar animation. Ours has to win,
+   or opening and closing no longer match and its fade switches off the glass. */
+@media (prefers-reduced-motion: no-preference) and (not (-moz-pref("mod.zenanimations.compat", "share"))) {
+  :root #urlbar[breakout-extend][zen-floating-urlbar="true"]:not(#ms-outrank-other-mods) {
+    animation: ms-search-in var(--ms-search-time) var(--ms-from-ease) !important;
+  }
+}
+
 /* Automatic: adjustments for Transparent Zen by sameerasw. It defines the
    variable below only while it is switched on, so this follows it live. */
 @keyframes ms-page-move {
