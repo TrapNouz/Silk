@@ -1,14 +1,12 @@
 # Silk
 
-![Search bar with see-through blur](assets/search-blur.png)
+![Silk in Zen Browser: see-through search bar and sidebar, with a neon outline around a tab](assets/showcase.png)
 
 Smooth motion for every button in Zen Browser: items grow on hover while a neon outline travels around them, squeeze when pressed and ease back when released. Highlights fade in quickly and out slowly, the search bar pops out when it opens, new tabs drop into place, and new pages slide down into view.
 
 Covers toolbar, sidebar, space, extension and Library buttons, address bar icons, tabs and their close buttons, toggles, menus and window controls. The mod turns itself off when your system asks for reduced motion.
 
 Made for and tested on Zen 1.26b (Windows 11).
-
-<img src="assets/neon-outline.png" width="320" alt="Neon outline around buttons and tabs">
 
 ## Install with Sine
 
