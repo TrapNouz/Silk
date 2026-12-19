@@ -320,10 +320,44 @@
   }
 
   /* Menus and panels are separate windows, so Windows blurs behind them. */
-  @media (-moz-windows-mica-popups) {
+  @media (-moz-windows-mica-popups) and (-moz-pref("mod.zenanimations.menu_look", "blur")) {
     :root :is(menupopup, panel[type="arrow"]):not(#feature-callout, #ms-outrank-other-mods) {
       --panel-background-color: color-mix(in srgb, var(--ms-glass-base) var(--ms-glass-native), transparent) !important;
     }
+  }
+}
+
+/* ---------- Menus and panels: clear glass ---------- */
+
+/* Menus are separate windows. Only Windows can blur behind them, always at one
+   strong, hazy strength. Painting a thin tint here instead keeps what is behind
+   them clearly visible. It is painted on the menu itself because mods cannot
+   restyle its inner box, which Zen keeps square. */
+@media (-moz-platform: windows) and (not (-moz-pref("mod.zenanimations.menu_look", "blur"))) {
+  :root {
+    --ms-menu-tint: 68%;
+  }
+  @media (-moz-pref("mod.zenanimations.glass", "clear")) {
+    :root { --ms-menu-tint: 54%; }
+  }
+  @media (-moz-pref("mod.zenanimations.glass", "frosted")) {
+    :root { --ms-menu-tint: 84%; }
+  }
+  @media (-moz-pref("mod.zenanimations.menu_look", "solid")) or (-moz-pref("mod.zenanimations.glass", "off")) or (prefers-reduced-transparency: reduce) {
+    :root { --ms-menu-tint: 100%; }
+  }
+
+  :root :is(menupopup:not(.in-menulist), panel[type="arrow"]):not(#feature-callout, #ms-outrank-other-mods) {
+    appearance: none !important;
+    background-color: color-mix(in srgb, light-dark(rgb(250, 250, 250), rgb(30, 30, 34)) var(--ms-menu-tint), transparent) !important;
+    border: 1px solid light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.18)) !important;
+    border-radius: 12px !important;
+    overflow: clip !important;
+    text-shadow: var(--ms-glass-shadow);
+    --panel-background-color: transparent !important;
+    --panel-border-color: transparent !important;
+    --panel-box-shadow-margin: 0px !important;
+    --panel-box-shadow: none !important;
   }
 }
 
@@ -714,8 +748,19 @@
       background-color var(--ms-out) var(--ms-ease);
 
     &:hover {
-      scale: calc(1 + (var(--ms-hover-scale-wide) - 1) / 2);
+      /* Never less than this, or the Subtle strength is too small to see. */
+      scale: max(1.018, var(--ms-hover-scale-wide));
+      z-index: 1;
       background-color: color-mix(in srgb, currentColor 4%, transparent);
+    }
+  }
+
+  .zen-settings-category:hover:not(#ms-outrank-other-mods#ms-outrank-other-mods) {
+    scale: max(1.03, var(--ms-hover-scale-wide)) !important;
+  }
+  @media (-moz-pref("mod.zenanimations.no_hover_pop")) {
+    :is(.zen-settings-row, .zen-settings-shortcut, .zen-settings-category):hover:not(#ms-outrank-other-mods#ms-outrank-other-mods) {
+      scale: 1 !important;
     }
   }
 
@@ -750,21 +795,10 @@
 
   /* ---------- Panels pop out: 3-dot menu, extensions, site info, downloads ---------- */
 
-  /* Optional: Windows cannot scale its blurred backdrop, so this swaps the blur
-     for a solid background and lets the whole panel grow out of its button. */
-  @media (-moz-platform: windows) and (-moz-pref("mod.zenanimations.panel_solid")) {
+  /* Silk paints the background itself (see "Menus and panels: clear glass"), so
+     the whole panel can grow out of its button. */
+  @media (-moz-platform: windows) and (not (-moz-pref("mod.zenanimations.menu_look", "blur"))) {
     :root panel[type="arrow"]:not(#feature-callout, #ms-outrank-other-mods) {
-      appearance: none !important;
-      /* Painted here because mods cannot restyle the panel's inner box, which
-         Zen keeps square. */
-      background-color: light-dark(rgb(250, 250, 250), rgb(32, 32, 34)) !important;
-      border: 1px solid light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.14)) !important;
-      border-radius: 12px !important;
-      overflow: clip !important;
-      --panel-background-color: transparent !important;
-      --panel-border-color: transparent !important;
-      --panel-box-shadow-margin: 0px !important;
-      --panel-box-shadow: none !important;
       transform-origin: var(--ms-from-origin) !important;
 
       &:not([animate="false"]) {
@@ -786,9 +820,9 @@
 
   }
 
-  /* Default: the glass fades while everything on it moves. Zen waits for the
+  /* With the Windows blur: the glass fades while everything on it moves. Zen waits for the
      panel's own fade to finish before removing it, which leaves time to close. */
-  @media (not (-moz-pref("mod.zenanimations.panel_solid"))) {
+  @media (not (-moz-platform: windows)) or (-moz-pref("mod.zenanimations.menu_look", "blur")) {
     :root panel[type="arrow"]:not(#feature-callout, #ms-outrank-other-mods) {
       transform: none !important;
       transition: opacity 0.1s linear !important;

@@ -240,13 +240,23 @@
     ]
   },
   {
-    "property": "mod.zenanimations.panel_solid",
-    "label": "Pop out whole panels (solid background instead of blur)",
-    "type": "checkbox",
-    "defaultValue": false,
+    "property": "mod.zenanimations.menu_look",
+    "label": "Menus and panels",
+    "type": "dropdown",
+    "placeholder": "Clear glass",
     "disabledOn": [
       "macos",
       "linux"
+    ],
+    "options": [
+      {
+        "label": "Windows blur",
+        "value": "blur"
+      },
+      {
+        "label": "Solid",
+        "value": "solid"
+      }
     ]
   },
   {

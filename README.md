@@ -44,7 +44,7 @@ While a page loads, its headings, text and pictures drop into place piece by pie
 - **Outline colour:** Match theme, White, Blue, Cyan, Green, Gold, Orange, Red, Pink, Purple or Rainbow
 - **Hide the outline that travels around items on hover**
 - **See-through blur level:** Normal, Clearer, More frosted or Off
-- **Pop out whole panels:** solid background instead of blur
+- **Menus and panels:** Clear glass, Windows blur (hazier, set by Windows) or Solid
 - **Search bar glass colour:** Match theme, Light or Black
 - **Working with other mods:**
   - Automatic adjusts itself while Transparent Zen is on, so effects are not applied twice.

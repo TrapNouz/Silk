@@ -10,6 +10,14 @@
   @keyframes za-page {
     from { opacity: 0; }
   }
+  @property --za-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+  @keyframes za-turn {
+    to { --za-angle: 360deg; }
+  }
   @keyframes za-loading {
     from, to { --za-loading: 1; }
   }
@@ -72,9 +80,38 @@
     }
   }
 
-  /* The settings page that opens in a tab, where Sine lists its mods. */
+  /* Settings that open in a tab, including the list of Sine mods. They drop in,
+     and grow with the outline when pointed at, like the rest of the browser. */
   @-moz-document url-prefix("about:preferences") {
-    :is(groupbox, setting-group, .sineItem, .zenThemeMarketplaceItem, .sineItemPreferenceDialogContent > *) {
+    :root {
+      --za-ring: light-dark(
+        oklch(from var(--zen-primary-color, AccentColor) 0.62 min(c * 4, 0.25) h),
+        oklch(from var(--zen-primary-color, AccentColor) 0.8 min(c * 4, 0.2) h)
+      );
+      --za-stops: color-mix(in srgb, var(--za-ring) 25%, transparent) 0% 15%, var(--za-ring) 55%,
+        color-mix(in srgb, var(--za-ring), white 60%) 75% 85%, color-mix(in srgb, var(--za-ring) 25%, transparent) 100%;
+      --za-glow: drop-shadow(0 0 2px color-mix(in srgb, var(--za-ring) 45%, transparent));
+    }
+    @media (-moz-pref("mod.zenanimations.outline_color", "white")) { :root { --za-ring: rgb(255, 255, 255); } }
+    @media (-moz-pref("mod.zenanimations.outline_color", "blue")) { :root { --za-ring: rgb(64, 156, 255); } }
+    @media (-moz-pref("mod.zenanimations.outline_color", "cyan")) { :root { --za-ring: rgb(0, 229, 255); } }
+    @media (-moz-pref("mod.zenanimations.outline_color", "green")) { :root { --za-ring: rgb(57, 255, 136); } }
+    @media (-moz-pref("mod.zenanimations.outline_color", "gold")) { :root { --za-ring: rgb(255, 209, 71); } }
+    @media (-moz-pref("mod.zenanimations.outline_color", "orange")) { :root { --za-ring: rgb(255, 145, 48); } }
+    @media (-moz-pref("mod.zenanimations.outline_color", "red")) { :root { --za-ring: rgb(255, 72, 88); } }
+    @media (-moz-pref("mod.zenanimations.outline_color", "pink")) { :root { --za-ring: rgb(255, 92, 190); } }
+    @media (-moz-pref("mod.zenanimations.outline_color", "purple")) { :root { --za-ring: rgb(176, 108, 255); } }
+    @media (-moz-pref("mod.zenanimations.outline_color", "rainbow")) {
+      :root {
+        --za-ring: rgb(196, 150, 255);
+        --za-stops: rgb(255, 92, 110), rgb(255, 186, 73), rgb(120, 255, 140), rgb(60, 220, 255), rgb(150, 120, 255), rgb(255, 100, 200), rgb(255, 92, 110);
+      }
+    }
+    @media (-moz-pref("mod.zenanimations.outline_glow", "neon")) or (-moz-pref("mod.zenanimations.outline_glow", "bright")) {
+      :root { --za-glow: drop-shadow(0 0 2px var(--za-ring)) drop-shadow(0 0 6px var(--za-ring)); }
+    }
+
+    :is(moz-page-nav-button, setting-control, .sineItem, .zenThemeMarketplaceItem, .sineItemPreferenceDialogContent > *, groupbox) {
       animation: za-drop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
       &:nth-child(2) { animation-delay: 0.05s; }
       &:nth-child(3) { animation-delay: 0.10s; }
@@ -85,10 +122,38 @@
       &:nth-child(8) { animation-delay: 0.35s; }
       &:nth-child(n + 9) { animation-delay: 0.4s; }
     }
-    :is(.sineItem, .zenThemeMarketplaceItem, .sineItemPreferenceDialogContent > *) {
+
+    :is(moz-page-nav-button, setting-control, .sineItem, .zenThemeMarketplaceItem, .sineItemPreferenceDialogContent > *) {
+      position: relative;
+      border-radius: 8px;
       transition: scale 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 
-      &:hover { scale: 1.01; }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        border: 2px solid transparent;
+        border-radius: 10px;
+        pointer-events: none;
+        background: conic-gradient(from var(--za-angle), var(--za-stops)) border-area;
+        filter: var(--za-glow);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        animation: za-turn 2.4s linear infinite paused;
+      }
+      &:hover {
+        z-index: 1;
+      }
+      &:hover::after {
+        opacity: 1;
+        animation-play-state: running;
+      }
+    }
+    @media (not (-moz-pref("mod.zenanimations.no_hover_pop"))) {
+      :is(moz-page-nav-button, setting-control, .sineItem, .zenThemeMarketplaceItem, .sineItemPreferenceDialogContent > *):hover { scale: 1.018; }
+    }
+    @media (-moz-pref("mod.zenanimations.no_outline")) {
+      :is(moz-page-nav-button, setting-control, .sineItem, .zenThemeMarketplaceItem, .sineItemPreferenceDialogContent > *)::after { display: none; }
     }
   }
 
