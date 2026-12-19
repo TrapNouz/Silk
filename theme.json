@@ -1,12 +1,12 @@
 {
   "id": "5b0c1f7e-3a52-4d0e-9c1b-6f2f7a8d41c3",
   "name": "Silk",
-  "description": "Smooth open and close animations for buttons, tabs, menus, pages and search, with 10 styles, a neon hover outline and soft see-through blur.",
+  "description": "Smooth open and close animations for buttons, tabs, menus, search and web pages, with 10 styles, a glowing hover outline in 10 colours and soft see-through blur.",
   "homepage": "https://github.com/TrapNouz/Silk",
   "image": "https://raw.githubusercontent.com/TrapNouz/Silk/main/assets/showcase.png",
   "readme": "https://raw.githubusercontent.com/TrapNouz/Silk/main/README.md",
   "author": "TrapNouz",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "ai": "yes",
   "fork": [
     "zen"
@@ -23,7 +23,7 @@
   },
   "preferences": "preferences.json",
   "createdAt": "2026-12-18",
-  "updatedAt": "2026-12-19T03:21:16Z",
+  "updatedAt": "2026-12-19T03:26:24Z",
   "supportsUnload": true,
   "scripts": {
     "silk.uc.js": {

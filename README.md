@@ -2,11 +2,13 @@
 
 ![Silk in Zen Browser: see-through search bar and sidebar, with a neon outline around a tab](assets/showcase.png)
 
-Smooth motion for every button in Zen Browser: items grow on hover while a neon outline travels around them, squeeze when pressed and ease back when released. Highlights fade in quickly and out slowly, the search bar pops out when it opens, new tabs drop into place, and new pages slide down into view.
+Smooth motion for every button in Zen Browser: items grow on hover while a shining outline travels around them, squeeze when pressed and ease back when released. Highlights fade in quickly and out slowly, the search bar pops out when it opens, new tabs drop into place, and new pages slide down into view.
 
 Covers toolbar, sidebar, space, extension and Library buttons, address bar icons, tabs and their close buttons, toggles, menus and window controls. The mod turns itself off when your system asks for reduced motion.
 
 Made for and tested on Zen 1.26b (Windows 11).
+
+The picture above uses the Neon outline; the default is softer. Zen's settings window is animated too.
 
 ## Install with Sine
 
@@ -28,15 +30,18 @@ Use one method or the other, not both.
 
 ## Web pages
 
-Pages fade in, and results on Google, Bing, DuckDuckGo, Brave Search, Ecosia, Startpage and YouTube appear one after another. Google, Ecosia and Startpage have not been tested yet.
+While a page loads, its headings, text and pictures drop into place piece by piece. Results on Google, Bing, DuckDuckGo, Brave Search, Ecosia, Startpage and YouTube appear one after another. Only the first few seconds are animated, so chats and live feeds stay still. Google, Ecosia and Startpage have not been tested yet.
 
 ## Settings
 
 - **Animation for menus, panels and search bar:** Pop, Glide, Bloom, Bounce, Swing, Stretch, Sweep, Twirl or Fade. Closing plays the same animation backwards.
 - **Animation for new pages:** Drop, or any of the styles above except Pop
+- **Animation while websites load:** Piece by piece, Fade the whole page or Off
 - **Animation speed:** Normal, Fast or Relaxed
 - **Press and hover strength:** Normal, Subtle or Playful
 - **Don't enlarge icons on hover**
+- **Outline glow:** Soft, Neon or Extra bright neon
+- **Outline colour:** Match theme, White, Blue, Cyan, Green, Gold, Orange, Red, Pink, Purple or Rainbow
 - **Hide the outline that travels around items on hover**
 - **See-through blur level:** Normal, Clearer, More frosted or Off
 - **Pop out whole panels:** solid background instead of blur

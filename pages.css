@@ -1,13 +1,20 @@
 /* Silk: web pages.
  *
- * Pages fade in, and search results rise into place one after another.
+ * Pages fade in and their content drops into place piece by piece. Search
+ * results rise one after another.
  * Nothing here is !important, so a site's own animations always win, and each
  * animation leaves no trace once it has played.
  */
 
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (not (-moz-pref("mod.zenanimations.pages", "off"))) {
   @keyframes za-page {
     from { opacity: 0; }
+  }
+  @keyframes za-loading {
+    from, to { --za-loading: 1; }
+  }
+  @keyframes za-drop {
+    from { opacity: 0; translate: 0 -22px; }
   }
   @keyframes za-result {
     from { opacity: 0; translate: 0 22px; scale: 0.96; }
@@ -17,7 +24,71 @@
   /* Only fade whole pages: moving them would shake menus that stick to the screen. */
   @-moz-document url-prefix("http") {
     body {
-      animation: za-page 0.35s ease-out;
+      animation: za-page 0.35s ease-out, za-loading 5s;
+    }
+
+    @media (not (-moz-pref("mod.zenanimations.pages", "whole"))) {
+      /* Only while the page is first loading, so chats, feeds and live pages do
+         not keep animating. "za-loading" holds the flag below for that long. */
+      @container style(--za-loading: 1) {
+        /* Number the boxes on the page. A first child keeps its parent's number. */
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(2) { --za-box: 1; }
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(3) { --za-box: 2; }
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(4) { --za-box: 3; }
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(5) { --za-box: 4; }
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(6) { --za-box: 5; }
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(7) { --za-box: 6; }
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(8) { --za-box: 7; }
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(9) { --za-box: 8; }
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(10) { --za-box: 9; }
+        :is(div, section, article, ul, ol, li, aside, a):nth-child(n + 11) { --za-box: 10; }
+
+        :is(h1, h2, h3, h4, h5, h6, p, li, figure, blockquote, pre, table, img, video, article:not(:only-of-type)):not(
+          :is(nav, header, footer, dialog, menu, form, button, [role="menu"], [role="dialog"], [role="navigation"],
+            [role="listbox"], [contenteditable], [aria-live]) *
+        ) {
+          animation: za-drop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+          /* Wait for the box this piece is in, then for its place inside the box. */
+          animation-delay: calc(var(--za-box, 0) * 0.07s + var(--za-own, 0) * 0.06s);
+          --za-own: 0;
+
+          &:nth-child(2) { --za-own: 1; }
+          &:nth-child(3) { --za-own: 2; }
+          &:nth-child(4) { --za-own: 3; }
+          &:nth-child(5) { --za-own: 4; }
+          &:nth-child(6) { --za-own: 5; }
+          &:nth-child(7) { --za-own: 6; }
+          &:nth-child(8) { --za-own: 7; }
+          &:nth-child(9) { --za-own: 8; }
+          &:nth-child(n + 10) { --za-own: 9; }
+        }
+
+        /* Something inside a moving piece moves with it, not on its own. */
+        :is(h1, h2, h3, h4, h5, h6, p, li, figure, blockquote, pre, table, article:not(:only-of-type)) :is(h1, h2, h3, h4, h5, h6, p, li, figure, blockquote, pre, table, img, video, article:not(:only-of-type)) {
+          animation: none !important;
+        }
+      }
+    }
+  }
+
+  /* The settings page that opens in a tab, where Sine lists its mods. */
+  @-moz-document url-prefix("about:preferences") {
+    :is(groupbox, setting-group, .sineItem, .zenThemeMarketplaceItem, .sineItemPreferenceDialogContent > *) {
+      animation: za-drop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      &:nth-child(2) { animation-delay: 0.05s; }
+      &:nth-child(3) { animation-delay: 0.10s; }
+      &:nth-child(4) { animation-delay: 0.15s; }
+      &:nth-child(5) { animation-delay: 0.20s; }
+      &:nth-child(6) { animation-delay: 0.25s; }
+      &:nth-child(7) { animation-delay: 0.30s; }
+      &:nth-child(8) { animation-delay: 0.35s; }
+      &:nth-child(n + 9) { animation-delay: 0.4s; }
+    }
+    :is(.sineItem, .zenThemeMarketplaceItem, .sineItemPreferenceDialogContent > *) {
+      transition: scale 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+      &:hover { scale: 1.01; }
     }
   }
 
@@ -52,6 +123,12 @@
       /* Later results follow the first ten; YouTube keeps loading more as you
          scroll, so there they must not wait. */
       &:nth-child(n + 11):not(ytd-video-renderer, ytd-rich-item-renderer) { animation-delay: 0.8s; }
+    }
+
+    /* Results move as one piece. */
+    :is(#rso .MjjYud, #b_results > li, [data-testid="mainline"] > ol > li, #mixed-main > .snippet, #results > .snippet,
+      .mainline__result-wrapper, .w-gl > .result, ytd-search ytd-video-renderer, ytd-rich-item-renderer) * {
+      animation-name: none;
     }
 
     /* A wrapper holding the whole list must not animate on top of its items. */

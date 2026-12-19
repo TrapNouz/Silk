@@ -80,6 +80,22 @@
     ]
   },
   {
+    "property": "mod.zenanimations.pages",
+    "label": "Animation while websites load",
+    "type": "dropdown",
+    "placeholder": "Piece by piece",
+    "options": [
+      {
+        "label": "Fade the whole page",
+        "value": "whole"
+      },
+      {
+        "label": "Off",
+        "value": "off"
+      }
+    ]
+  },
+  {
     "property": "mod.zenanimations.speed",
     "label": "Animation speed",
     "type": "dropdown",
@@ -116,6 +132,70 @@
     "label": "Don't enlarge icons on hover",
     "type": "checkbox",
     "defaultValue": false
+  },
+  {
+    "property": "mod.zenanimations.outline_glow",
+    "label": "Outline glow",
+    "type": "dropdown",
+    "placeholder": "Soft",
+    "options": [
+      {
+        "label": "Neon",
+        "value": "neon"
+      },
+      {
+        "label": "Extra bright neon",
+        "value": "bright"
+      }
+    ]
+  },
+  {
+    "property": "mod.zenanimations.outline_color",
+    "label": "Outline colour",
+    "type": "dropdown",
+    "placeholder": "Match theme",
+    "options": [
+      {
+        "label": "White",
+        "value": "white"
+      },
+      {
+        "label": "Blue",
+        "value": "blue"
+      },
+      {
+        "label": "Cyan",
+        "value": "cyan"
+      },
+      {
+        "label": "Green",
+        "value": "green"
+      },
+      {
+        "label": "Gold",
+        "value": "gold"
+      },
+      {
+        "label": "Orange",
+        "value": "orange"
+      },
+      {
+        "label": "Red",
+        "value": "red"
+      },
+      {
+        "label": "Pink",
+        "value": "pink"
+      },
+      {
+        "label": "Purple",
+        "value": "purple"
+      },
+      {
+        "label": "Rainbow",
+        "value": "rainbow"
+      }
+    ]
   },
   {
     "property": "mod.zenanimations.no_outline",

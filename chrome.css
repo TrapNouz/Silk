@@ -67,12 +67,71 @@
   25% { transform: scale(calc(var(--ms-press-scale) - 0.08)); }
   60% { transform: scale(calc(var(--ms-hover-scale) + 0.04)); }
 }
+@keyframes ms-setting-in {
+  from { opacity: 0; translate: 0 -16px; }
+}
 @keyframes ms-page-in {
   from { transform: var(--ms-page-from); filter: var(--ms-page-soft); opacity: 0; }
   45% { opacity: 1; }
 }
 @keyframes ms-search-grow {
   from { scale: 0.97; }
+}
+
+/* ---------- Outline colour and glow ---------- */
+
+:root {
+  /* Soft (default): a shining line with only a hint of glow. */
+  --ms-neon-core: 45%;
+  --ms-neon-near: 0%;
+  --ms-neon-far: 0%;
+  --ms-neon-size: 1;
+  --ms-ring-rest: 25%;
+
+  --ms-ring-stops:
+    color-mix(in srgb, var(--ms-ring-color) var(--ms-ring-rest), transparent) 0% 15%,
+    var(--ms-ring-color) 55%,
+    var(--ms-ring-hot) 75% 85%,
+    color-mix(in srgb, var(--ms-ring-color) var(--ms-ring-rest), transparent) 100%;
+}
+@media (-moz-pref("mod.zenanimations.outline_glow", "neon")) {
+  :root { --ms-neon-core: 100%; --ms-neon-near: 100%; --ms-neon-far: 70%; --ms-ring-rest: 45%; }
+}
+@media (-moz-pref("mod.zenanimations.outline_glow", "bright")) {
+  :root { --ms-neon-core: 100%; --ms-neon-near: 100%; --ms-neon-far: 100%; --ms-neon-size: 1.6; --ms-ring-rest: 75%; --ms-ring-width: 2.5px; }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "white")) {
+  :root { --ms-ring-color: rgb(255, 255, 255); }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "blue")) {
+  :root { --ms-ring-color: rgb(64, 156, 255); }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "cyan")) {
+  :root { --ms-ring-color: rgb(0, 229, 255); }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "green")) {
+  :root { --ms-ring-color: rgb(57, 255, 136); }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "gold")) {
+  :root { --ms-ring-color: rgb(255, 209, 71); }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "orange")) {
+  :root { --ms-ring-color: rgb(255, 145, 48); }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "red")) {
+  :root { --ms-ring-color: rgb(255, 72, 88); }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "pink")) {
+  :root { --ms-ring-color: rgb(255, 92, 190); }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "purple")) {
+  :root { --ms-ring-color: rgb(176, 108, 255); }
+}
+@media (-moz-pref("mod.zenanimations.outline_color", "rainbow")) {
+  :root {
+    --ms-ring-color: rgb(196, 150, 255);
+    --ms-ring-stops: rgb(255, 92, 110), rgb(255, 186, 73), rgb(120, 255, 140), rgb(60, 220, 255), rgb(150, 120, 255), rgb(255, 100, 200), rgb(255, 92, 110);
+  }
 }
 
 /* ---------- Animation styles ---------- */
@@ -315,8 +374,8 @@
   :root:not([customizing]) :is(
     toolbarbutton:not(.subviewbutton, #scrollbutton-up, #scrollbutton-down),
     .urlbar-page-action, .identity-box-button, .tab-stack, .urlbarView-row,
-    moz-button, button:not(.subviewbutton)
-  ):not([disabled])::after,
+    moz-button, button:not(.subviewbutton), .zen-settings-row, .zen-settings-shortcut
+  ):not([disabled], [data-opens-preferences])::after,
   :root :is(.subviewbutton:not(#appMenu-fullscreen-button2), menuitem, menu):not([disabled])::before {
     content: "";
     position: absolute;
@@ -332,15 +391,12 @@
     /* border-area paints only the edge, so nothing cuts off the glow below. */
     background: conic-gradient(
       from var(--ms-angle),
-      color-mix(in srgb, var(--ms-ring-color) 45%, transparent) 0% 15%,
-      var(--ms-ring-color) 55%,
-      var(--ms-ring-hot) 75% 85%,
-      color-mix(in srgb, var(--ms-ring-color) 45%, transparent) 100%
+      var(--ms-ring-stops)
     ) border-area;
     filter:
-      drop-shadow(0 0 2px var(--ms-ring-color))
-      drop-shadow(0 0 var(--ms-glow-near, 5px) var(--ms-ring-color))
-      drop-shadow(0 0 var(--ms-glow-far, 10px) color-mix(in srgb, var(--ms-ring-color) var(--ms-glow-strength, 70%), transparent));
+      drop-shadow(0 0 2px color-mix(in srgb, var(--ms-ring-color) var(--ms-neon-core), transparent))
+      drop-shadow(0 0 calc(var(--ms-glow-near, 5px) * var(--ms-neon-size)) color-mix(in srgb, var(--ms-ring-color) var(--ms-neon-near), transparent))
+      drop-shadow(0 0 calc(var(--ms-glow-far, 10px) * var(--ms-neon-size)) color-mix(in srgb, var(--ms-ring-color) min(var(--ms-glow-strength, 100%), var(--ms-neon-far)), transparent));
     opacity: 0;
     transition: opacity var(--ms-out) var(--ms-ease);
     /* Paused until hovered, so idle buttons cost nothing. */
@@ -350,8 +406,8 @@
   :root:not([customizing]) :is(
     toolbarbutton:not(.subviewbutton, #scrollbutton-up, #scrollbutton-down),
     .urlbar-page-action, .identity-box-button, .tab-stack, .urlbarView-row,
-    moz-button, button:not(.subviewbutton)
-  ):not([disabled]):hover::after,
+    moz-button, button:not(.subviewbutton), .zen-settings-row, .zen-settings-shortcut
+  ):not([disabled], [data-opens-preferences]):hover::after,
   :root :is(.subviewbutton:not(#appMenu-fullscreen-button2), menuitem, menu):not([disabled]):hover::before {
     opacity: 1;
     animation-play-state: running;
@@ -372,7 +428,9 @@
   :root .tab-stack::after {
     --ms-ring-inset: var(--tab-margin-block, 2px) 2px;
     --ms-ring-radius: var(--border-radius-medium, 8px);
-    /* Tighter, because the tab list clips anything just below the last tab. */
+  }
+  /* Tighter, because the tab list clips anything just outside its items. */
+  :root :is(.tab-stack, #tabs-newtab-button)::after {
     --ms-glow-near: 2px;
     --ms-glow-far: 3px;
     --ms-glow-strength: 45%;
@@ -619,6 +677,45 @@
       scale: var(--ms-press-scale-wide) !important;
       transition-duration: var(--ms-press) !important;
       transition-timing-function: var(--ms-ease) !important;
+    }
+  }
+
+  /* ---------- Zen's settings window ---------- */
+
+  /* Opening a section: its settings drop in one after another. */
+  .zen-settings-pane :is(h2, .zen-settings-row, .zen-settings-shortcut, .zen-settings-layout-option),
+  .zen-settings-category {
+    animation: ms-setting-in 0.55s var(--ms-spring) backwards;
+    animation-delay: calc(var(--ms-group, 0) * 0.07s + var(--ms-item, 0) * 0.045s);
+  }
+  .zen-settings-pane > :nth-child(2) { --ms-group: 1; }
+  .zen-settings-pane > :nth-child(3) { --ms-group: 2; }
+  .zen-settings-pane > :nth-child(4) { --ms-group: 3; }
+  .zen-settings-pane > :nth-child(5) { --ms-group: 4; }
+  .zen-settings-pane > :nth-child(6) { --ms-group: 5; }
+  .zen-settings-pane > :nth-child(7) { --ms-group: 6; }
+  .zen-settings-pane > :nth-child(8) { --ms-group: 7; }
+  .zen-settings-pane > :nth-child(n + 9) { --ms-group: 8; }
+  :is(.zen-settings-row, .zen-settings-category, .zen-settings-shortcut, .zen-settings-layout-option):nth-child(2) { --ms-item: 1; }
+  :is(.zen-settings-row, .zen-settings-category, .zen-settings-shortcut, .zen-settings-layout-option):nth-child(3) { --ms-item: 2; }
+  :is(.zen-settings-row, .zen-settings-category, .zen-settings-shortcut, .zen-settings-layout-option):nth-child(4) { --ms-item: 3; }
+  :is(.zen-settings-row, .zen-settings-category, .zen-settings-shortcut, .zen-settings-layout-option):nth-child(5) { --ms-item: 4; }
+  :is(.zen-settings-row, .zen-settings-category, .zen-settings-shortcut, .zen-settings-layout-option):nth-child(6) { --ms-item: 5; }
+  :is(.zen-settings-row, .zen-settings-category, .zen-settings-shortcut, .zen-settings-layout-option):nth-child(7) { --ms-item: 6; }
+  :is(.zen-settings-row, .zen-settings-category, .zen-settings-shortcut, .zen-settings-layout-option):nth-child(8) { --ms-item: 7; }
+  :is(.zen-settings-row, .zen-settings-category, .zen-settings-shortcut, .zen-settings-layout-option):nth-child(n + 9) { --ms-item: 8; }
+
+  /* Pointing at a setting: it grows a little and gets the outline. */
+  :is(.zen-settings-row, .zen-settings-shortcut) {
+    --ms-ring-radius: 10px;
+    border-radius: 10px;
+    transition:
+      scale var(--ms-release) var(--ms-spring),
+      background-color var(--ms-out) var(--ms-ease);
+
+    &:hover {
+      scale: calc(1 + (var(--ms-hover-scale-wide) - 1) / 2);
+      background-color: color-mix(in srgb, currentColor 4%, transparent);
     }
   }
 
