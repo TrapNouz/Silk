@@ -16,14 +16,17 @@
   }
 
   // Sine calls this when the mod is switched off or removed, but also whenever
-  // a window closes, so only unload the sheet if the mod is really off.
-  window.addUnloadListener?.(async () => {
-    const { default: utils } = ChromeUtils.importESModule(
-      "chrome://userscripts/content/core/utils.sys.mjs"
-    );
-    const mod = (await utils.getMods())[ID];
-    if (!mod?.enabled && service.sheetRegistered(sheet, service.USER_SHEET)) {
-      service.unregisterSheet(sheet, service.USER_SHEET);
-    }
+  // a window closes. On removal it calls this before updating its mod list, so
+  // wait a moment and then unload the sheet only if the mod is really gone.
+  window.addUnloadListener?.(() => {
+    window.setTimeout(async () => {
+      const { default: utils } = ChromeUtils.importESModule(
+        "chrome://userscripts/content/core/utils.sys.mjs"
+      );
+      const mod = (await utils.getMods())[ID];
+      if (!mod?.enabled && service.sheetRegistered(sheet, service.USER_SHEET)) {
+        service.unregisterSheet(sheet, service.USER_SHEET);
+      }
+    }, 1000);
   });
 })();

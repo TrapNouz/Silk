@@ -6,7 +6,7 @@
   "image": "https://raw.githubusercontent.com/TrapNouz/Silk/main/assets/showcase.png",
   "readme": "https://raw.githubusercontent.com/TrapNouz/Silk/main/README.md",
   "author": "TrapNouz",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "ai": "yes",
   "fork": [
     "zen"
@@ -23,7 +23,7 @@
   },
   "preferences": "preferences.json",
   "createdAt": "2026-12-18",
-  "updatedAt": "2026-12-19T03:15:53Z",
+  "updatedAt": "2026-12-19T03:21:16Z",
   "supportsUnload": true,
   "scripts": {
     "silk.uc.js": {
