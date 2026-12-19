@@ -15,7 +15,7 @@ The picture above uses the Neon outline; the default is softer. Zen's settings w
 1. Install [Sine](https://github.com/CosmoCreeper/Sine).
 2. In the Sine settings, add this repository: `TrapNouz/Silk`.
 
-The web page animations are included. Sine cannot style websites in current Zen versions, so a small script (`silk.uc.js`) loads `pages.css` instead. Sine runs scripts only for mods from its store. If you add this repository by hand, the browser animations work, and `Install.cmd -PagesOnly` adds the web page ones.
+The web page animations are included. Sine cannot style websites in current Zen versions, so a small script (`silk.uc.js`) loads `pages.css` instead. Sine runs scripts only for mods from its store. The same script animates right-click menus and adds the light blur behind menus. If you add this repository by hand, everything else works, and `Install.cmd -PagesOnly` adds the web page animations. The menu parts then need the Sine setting "Enable installing JS from unofficial sources", which applies to every mod you add by hand.
 
 If you used Silk as a normal Zen mod before installing Sine, remove that copy first. Sine may list it without its files, and then it does nothing.
 
@@ -44,7 +44,7 @@ While a page loads, its headings, text and pictures drop into place piece by pie
 - **Outline colour:** Match theme, White, Blue, Cyan, Green, Gold, Orange, Red, Pink, Purple or Rainbow
 - **Hide the outline that travels around items on hover**
 - **See-through blur level:** Normal, Clearer, More frosted or Off
-- **Menus and panels:** Clear glass, Windows blur (hazier, set by Windows) or Solid
+- **Menus and panels:** Clear glass with a light blur, Windows blur (hazier, set by Windows) or Solid
 - **Search bar glass colour:** Match theme, Light or Black
 - **Working with other mods:**
   - Automatic adjusts itself while Transparent Zen is on, so effects are not applied twice.

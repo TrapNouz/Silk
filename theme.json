@@ -6,7 +6,7 @@
   "image": "https://raw.githubusercontent.com/TrapNouz/Silk/main/assets/showcase.png",
   "readme": "https://raw.githubusercontent.com/TrapNouz/Silk/main/README.md",
   "author": "TrapNouz",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "ai": "yes",
   "fork": [
     "zen"
@@ -23,12 +23,12 @@
   },
   "preferences": "preferences.json",
   "createdAt": "2026-12-18",
-  "updatedAt": "2026-12-19T03:36:16Z",
+  "updatedAt": "2026-12-19T03:49:12Z",
   "supportsUnload": true,
   "scripts": {
     "silk.uc.js": {
-      "name": "Web page animations",
-      "description": "Loads pages.css on websites.",
+      "name": "Menus and web pages",
+      "description": "Animates right-click menus, adds a light blur behind menus, and loads pages.css on websites.",
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
