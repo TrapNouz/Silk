@@ -1,0 +1,188 @@
+[
+  {
+    "property": "mod.zenanimations.style",
+    "label": "Animation for menus, panels and search bar (open and close)",
+    "type": "dropdown",
+    "placeholder": "Pop",
+    "options": [
+      {
+        "label": "Glide",
+        "value": "glide"
+      },
+      {
+        "label": "Bloom",
+        "value": "bloom"
+      },
+      {
+        "label": "Bounce",
+        "value": "bounce"
+      },
+      {
+        "label": "Swing",
+        "value": "swing"
+      },
+      {
+        "label": "Stretch",
+        "value": "stretch"
+      },
+      {
+        "label": "Sweep",
+        "value": "sweep"
+      },
+      {
+        "label": "Twirl",
+        "value": "twirl"
+      },
+      {
+        "label": "Fade",
+        "value": "fade"
+      }
+    ]
+  },
+  {
+    "property": "mod.zenanimations.page_style",
+    "label": "Animation for new pages",
+    "type": "dropdown",
+    "placeholder": "Drop",
+    "options": [
+      {
+        "label": "Glide",
+        "value": "glide"
+      },
+      {
+        "label": "Bloom",
+        "value": "bloom"
+      },
+      {
+        "label": "Bounce",
+        "value": "bounce"
+      },
+      {
+        "label": "Swing",
+        "value": "swing"
+      },
+      {
+        "label": "Stretch",
+        "value": "stretch"
+      },
+      {
+        "label": "Sweep",
+        "value": "sweep"
+      },
+      {
+        "label": "Twirl",
+        "value": "twirl"
+      },
+      {
+        "label": "Fade",
+        "value": "fade"
+      }
+    ]
+  },
+  {
+    "property": "mod.zenanimations.speed",
+    "label": "Animation speed",
+    "type": "dropdown",
+    "placeholder": "Normal",
+    "options": [
+      {
+        "label": "Fast",
+        "value": "fast"
+      },
+      {
+        "label": "Relaxed",
+        "value": "relaxed"
+      }
+    ]
+  },
+  {
+    "property": "mod.zenanimations.strength",
+    "label": "Press and hover strength",
+    "type": "dropdown",
+    "placeholder": "Normal",
+    "options": [
+      {
+        "label": "Subtle",
+        "value": "subtle"
+      },
+      {
+        "label": "Playful",
+        "value": "playful"
+      }
+    ]
+  },
+  {
+    "property": "mod.zenanimations.no_hover_pop",
+    "label": "Don't enlarge icons on hover",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
+    "property": "mod.zenanimations.no_outline",
+    "label": "Hide the outline that travels around items on hover",
+    "type": "checkbox",
+    "defaultValue": false
+  },
+  {
+    "property": "mod.zenanimations.glass",
+    "label": "See-through blur level (search bar, sidebar, menus, panels)",
+    "type": "dropdown",
+    "placeholder": "Normal",
+    "options": [
+      {
+        "label": "Clearer",
+        "value": "clear"
+      },
+      {
+        "label": "More frosted",
+        "value": "frosted"
+      },
+      {
+        "label": "Off",
+        "value": "off"
+      }
+    ]
+  },
+  {
+    "property": "mod.zenanimations.glass_color",
+    "label": "Search bar glass colour",
+    "type": "dropdown",
+    "placeholder": "Match theme",
+    "options": [
+      {
+        "label": "Light",
+        "value": "light"
+      },
+      {
+        "label": "Black",
+        "value": "black"
+      }
+    ]
+  },
+  {
+    "property": "mod.zenanimations.panel_solid",
+    "label": "Pop out whole panels (solid background instead of blur)",
+    "type": "checkbox",
+    "defaultValue": false,
+    "disabledOn": [
+      "macos",
+      "linux"
+    ]
+  },
+  {
+    "property": "mod.zenanimations.compat",
+    "label": "Working with other mods (such as Transparent Zen)",
+    "type": "dropdown",
+    "placeholder": "Automatic",
+    "options": [
+      {
+        "label": "Let other mods control backgrounds and pages",
+        "value": "share"
+      },
+      {
+        "label": "Zen Animations always wins",
+        "value": "off"
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "id": "5b0c1f7e-3a52-4d0e-9c1b-6f2f7a8d41c3",
+  "name": "Zen Animations",
+  "description": "Smooth open and close animations for buttons, tabs, menus, pages and search, with 10 styles, a neon hover outline and soft see-through blur.",
+  "homepage": "https://github.com/TrapNouz/zen-animations",
+  "image": "https://raw.githubusercontent.com/TrapNouz/zen-animations/main/assets/search-blur.png",
+  "readme": "https://raw.githubusercontent.com/TrapNouz/zen-animations/main/README.md",
+  "author": "TrapNouz",
+  "version": "2.1.0",
+  "ai": "yes",
+  "fork": ["zen"],
+  "tags": ["animation", "blur", "chrome", "content"],
+  "style": {
+    "chrome": "chrome.css",
+    "content": "pages.css"
+  },
+  "preferences": "preferences.json",
+  "createdAt": "2026-12-18",
+  "updatedAt": "2026-12-18"
+}

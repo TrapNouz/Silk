@@ -1,0 +1,843 @@
+/* Zen Animations: smooth motion for every button in Zen Browser.
+ *
+ * How it feels: hover fades in fast and out slowly, a press squeezes quickly,
+ * and letting go eases back softly. The transition declared on a state is the one
+ * used when ENTERING it, so resting rules hold the "release" timing.
+ *
+ * Every selector is browser UI only, so web pages are not affected.
+ */
+
+:root {
+  --ms-spring: linear(0, 0.041, 0.139, 0.267, 0.405, 0.538, 0.659, 0.762, 0.847, 0.913, 0.961, 0.996, 1.018, 1.031, 1.037, 1.038, 1.036, 1.032, 1.027, 1.022, 1.017, 1.012, 1.008, 1.005, 1);
+  --ms-pop: linear(0, 0.062, 0.211, 0.398, 0.588, 0.757, 0.895, 0.995, 1.06, 1.095, 1.107, 1.102, 1.087, 1.067, 1.047, 1.028, 1.013, 1.002, 0.994, 0.99, 0.989, 0.989, 0.99, 0.993, 1);
+  --ms-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  --ms-in: 0.12s;      /* hover colour appears */
+  --ms-out: 0.3s;      /* hover colour fades away */
+  --ms-press: 0.1s;    /* squeeze */
+  --ms-release: 0.5s;  /* spring back */
+
+  --ms-ring-time: 2.4s;   /* one lap of the outline */
+  --ms-ring-width: 2px;
+  /* The theme's hue, pushed to neon brightness. Grey themes glow white. */
+  --ms-ring-color: light-dark(
+    oklch(from var(--zen-primary-color) 0.62 min(c * 4, 0.25) h),
+    oklch(from var(--zen-primary-color) 0.8 min(c * 4, 0.2) h)
+  );
+  --ms-ring-hot: color-mix(in srgb, var(--ms-ring-color), light-dark(var(--ms-ring-color), white) 70%);
+
+  --ms-search-time: 0.45s;
+  --ms-glass: 24%;        /* tint over blurred surfaces: lower shows more */
+  --ms-glass-window: 0.25;
+  --ms-glass-native: 10%; /* same, where Windows draws the blur and adds its own tint */
+
+  --ms-page-time: 0.55s;
+  --ms-panel-time: 0.45s;
+  --ms-close-time: 0.2s;
+
+  --ms-hover-scale: 1.1;
+  --ms-hover-scale-wide: 1.02;
+  --ms-press-scale: 0.92;
+  --ms-press-scale-wide: 0.975;
+}
+
+/* ---------- Settings ---------- */
+
+@media (-moz-pref("mod.zenanimations.speed", "fast")) {
+  :root { --ms-in: 0.08s; --ms-out: 0.2s; --ms-press: 0.07s; --ms-release: 0.35s; --ms-search-time: 0.3s; --ms-ring-time: 1.6s; --ms-page-time: 0.4s; --ms-panel-time: 0.3s; --ms-close-time: 0.13s; }
+}
+@media (-moz-pref("mod.zenanimations.speed", "relaxed")) {
+  :root { --ms-in: 0.18s; --ms-out: 0.45s; --ms-press: 0.14s; --ms-release: 0.7s; --ms-search-time: 0.6s; --ms-ring-time: 3.6s; --ms-page-time: 0.75s; --ms-panel-time: 0.6s; --ms-close-time: 0.3s; }
+}
+@media (-moz-pref("mod.zenanimations.strength", "subtle")) {
+  :root { --ms-hover-scale: 1.05; --ms-hover-scale-wide: 1.01; --ms-press-scale: 0.95; --ms-press-scale-wide: 0.985; }
+}
+@media (-moz-pref("mod.zenanimations.strength", "playful")) {
+  :root { --ms-hover-scale: 1.18; --ms-hover-scale-wide: 1.035; --ms-press-scale: 0.82; --ms-press-scale-wide: 0.96; }
+}
+@media (-moz-pref("mod.zenanimations.no_hover_pop")) {
+  :root { --ms-hover-scale: 1; --ms-hover-scale-wide: 1; }
+}
+
+@keyframes ms-fade {
+  from { opacity: 0; }
+}
+@keyframes ms-open {
+  from { transform: scale(var(--ms-hover-scale)); }
+  25% { transform: scale(calc(var(--ms-press-scale) - 0.08)); }
+  60% { transform: scale(calc(var(--ms-hover-scale) + 0.04)); }
+}
+@keyframes ms-page-in {
+  from { transform: var(--ms-page-from); filter: var(--ms-page-soft); opacity: 0; }
+  45% { opacity: 1; }
+}
+@keyframes ms-search-grow {
+  from { scale: 0.97; }
+}
+
+/* ---------- Animation styles ---------- */
+
+/* A style is only its starting shape. Opening plays from that shape to normal,
+   closing plays back to the same shape, so the two always match. */
+:root {
+  --ms-bouncy: linear(0, 0.118, 0.399, 0.735, 1.035, 1.243, 1.338, 1.331, 1.252, 1.139, 1.027, 0.941, 0.892, 0.881, 0.9, 0.935, 0.976, 1.01, 1.032, 1.041, 1.038, 1.028, 1.014, 1.001, 0.991, 0.986, 0.986, 0.989, 0.993, 0.998, 1.002, 1.004, 1);
+  --ms-close-ease: cubic-bezier(0.4, 0, 0.9, 0.6);
+
+  /* Menus, panels and search bar: "Pop" unless another style is chosen. */
+  --ms-from: scale(0.8);
+  --ms-from-ease: var(--ms-pop);
+  --ms-from-soft: blur(0);
+  --ms-from-origin: top left;
+
+  /* New pages: "Drop" unless another style is chosen. */
+  --ms-page-from: translateY(-36px) scale(0.975);
+  --ms-page-ease: var(--ms-spring);
+  --ms-page-soft: blur(0);
+}
+:root[zen-right-side="true"] {
+  --ms-from-origin: top right;
+}
+
+/* Menus, panels and search bar */
+@media (-moz-pref("mod.zenanimations.style", "glide")) {
+  :root {
+    --ms-from: translateY(-40px);
+    --ms-from-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@media (-moz-pref("mod.zenanimations.style", "bloom")) {
+  :root {
+    --ms-from: scale(0.6);
+    --ms-from-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --ms-from-soft: blur(14px);
+    --ms-from-origin: center;
+  }
+}
+@media (-moz-pref("mod.zenanimations.style", "bounce")) {
+  :root {
+    --ms-from: translateY(-50px) scale(0.7);
+    --ms-from-ease: var(--ms-bouncy);
+  }
+}
+@media (-moz-pref("mod.zenanimations.style", "swing")) {
+  :root {
+    --ms-from: perspective(900px) rotateX(-60deg);
+    --ms-from-origin: top center;
+  }
+}
+@media (-moz-pref("mod.zenanimations.style", "stretch")) {
+  :root {
+    --ms-from: scale(0.4, 0.08);
+  }
+}
+@media (-moz-pref("mod.zenanimations.style", "sweep")) {
+  :root {
+    --ms-from: translateX(-80px);
+    --ms-from-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@media (-moz-pref("mod.zenanimations.style", "twirl")) {
+  :root {
+    --ms-from: rotate(-14deg) scale(0.55);
+  }
+}
+@media (-moz-pref("mod.zenanimations.style", "fade")) {
+  :root {
+    --ms-from: none;
+    --ms-from-ease: ease-out;
+  }
+}
+
+/* New pages */
+@media (-moz-pref("mod.zenanimations.page_style", "glide")) {
+  :root {
+    --ms-page-from: translateY(60px);
+    --ms-page-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@media (-moz-pref("mod.zenanimations.page_style", "bloom")) {
+  :root {
+    --ms-page-from: scale(1.06);
+    --ms-page-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --ms-page-soft: blur(12px);
+  }
+}
+@media (-moz-pref("mod.zenanimations.page_style", "bounce")) {
+  :root {
+    --ms-page-from: translateY(-90px);
+    --ms-page-ease: var(--ms-bouncy);
+  }
+}
+@media (-moz-pref("mod.zenanimations.page_style", "swing")) {
+  :root {
+    --ms-page-from: perspective(1600px) rotateX(-22deg);
+  }
+}
+@media (-moz-pref("mod.zenanimations.page_style", "stretch")) {
+  :root {
+    --ms-page-from: scale(1, 0.75);
+  }
+}
+@media (-moz-pref("mod.zenanimations.page_style", "sweep")) {
+  :root {
+    --ms-page-from: translateX(-110px);
+    --ms-page-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@media (-moz-pref("mod.zenanimations.page_style", "twirl")) {
+  :root {
+    --ms-page-from: rotate(-2.5deg) scale(0.88);
+  }
+}
+@media (-moz-pref("mod.zenanimations.page_style", "fade")) {
+  :root {
+    --ms-page-from: none;
+    --ms-page-ease: ease-out;
+  }
+}
+
+@keyframes ms-open-in {
+  from { transform: var(--ms-from); filter: var(--ms-from-soft); opacity: 0; }
+  35% { opacity: 1; }
+}
+@keyframes ms-close-out {
+  to { transform: var(--ms-from); filter: var(--ms-from-soft); }
+}
+/* The search bar skips the soft filter, which would switch off its glass. */
+@keyframes ms-search-in {
+  from { transform: var(--ms-from); }
+}
+
+/* ---------- Glass everywhere ---------- */
+
+/* Soft, low-contrast glass: the background keeps its colours but loses its harsh
+   lights and darks, so text stays readable without painting it black. */
+:root {
+  --ms-glass-base: light-dark(rgb(255, 255, 255), rgb(58, 60, 72));
+  --ms-glass-filter: blur(40px) saturate(1.35) contrast(0.8) brightness(1.1);
+  --ms-glass-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ms-glass-filter: blur(40px) saturate(1.35) contrast(0.75) brightness(0.92);
+    --ms-glass-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (-moz-pref("mod.zenanimations.glass", "clear")) {
+  :root { --ms-glass: 10%; --ms-glass-window: 0.08; --ms-glass-native: 0%; }
+}
+@media (-moz-pref("mod.zenanimations.glass", "frosted")) {
+  :root { --ms-glass: 50%; --ms-glass-window: 0.55; --ms-glass-native: 35%; }
+}
+
+@media (not (prefers-reduced-transparency: reduce)) and (not (-moz-pref("mod.zenanimations.glass", "off"))) and (not (-moz-pref("mod.zenanimations.compat", "share"))) {
+  /* Window and sidebar: thin Zen's colour so the blurred desktop shows through. */
+  @media (-moz-windows-mica) {
+    :root #zen-browser-background {
+      opacity: var(--ms-glass-window);
+    }
+  }
+
+  /* Floating sidebar and toolbar in compact mode. */
+  :root[zen-compact-mode="true"] #navigator-toolbox {
+    text-shadow: var(--ms-glass-shadow);
+  }
+  :root .zen-toolbar-background:not(#ms-outrank-other-mods) {
+    background: color-mix(in srgb, var(--ms-glass-base) var(--ms-glass), transparent) !important;
+    backdrop-filter: var(--ms-glass-filter) !important;
+
+    &::before,
+    &::after {
+      display: none !important;
+    }
+  }
+
+  /* Find bar, link preview, toasts and notification bars sit over the page. */
+  :root :is(findbar, #statuspanel-label, .zen-toast, #zen-notifications notification-message):not(#ms-outrank-other-mods) {
+    background: color-mix(in srgb, var(--ms-glass-base) calc(var(--ms-glass) + 10%), transparent) !important;
+    backdrop-filter: var(--ms-glass-filter) !important;
+    text-shadow: var(--ms-glass-shadow);
+  }
+
+  /* Menus and panels are separate windows, so Windows blurs behind them. */
+  @media (-moz-windows-mica-popups) {
+    :root :is(menupopup, panel[type="arrow"]):not(#feature-callout, #ms-outrank-other-mods) {
+      --panel-background-color: color-mix(in srgb, var(--ms-glass-base) var(--ms-glass-native), transparent) !important;
+    }
+  }
+}
+
+/* ---------- Search bar: blurred, see-through glass ---------- */
+
+@media (not (prefers-reduced-transparency: reduce)) and (not (-moz-pref("mod.zenanimations.glass", "off"))) and (not (-moz-pref("mod.zenanimations.compat", "share"))) {
+  :root #urlbar[breakout-extend] {
+    text-shadow: var(--ms-glass-shadow);
+
+    @media (-moz-pref("mod.zenanimations.glass_color", "light")) {
+      color-scheme: light !important;
+      color: rgb(20, 20, 22) !important;
+      --ms-glass: 45%;
+      --ms-glass-base: white;
+      --ms-glass-shadow: none;
+      --ms-glass-filter: blur(40px) saturate(1.35) contrast(0.8) brightness(1.1);
+    }
+    @media (-moz-pref("mod.zenanimations.glass_color", "black")) {
+      color-scheme: dark !important;
+      color: rgb(245, 245, 247) !important;
+      --ms-glass: 40%;
+      --ms-glass-base: black;
+      --ms-glass-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      --ms-glass-filter: blur(40px) saturate(1.35) contrast(0.75) brightness(0.92);
+    }
+    > .urlbar-background {
+      background-color: color-mix(in srgb, var(--ms-glass-base) var(--ms-glass), transparent) !important;
+      backdrop-filter: var(--ms-glass-filter) !important;
+      /* Zen's shadow here is very large and dark. */
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18) !important;
+    }
+  }
+}
+
+/* An animatable angle, so the outline can turn smoothly. */
+@property --ms-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes ms-turn {
+  to { --ms-angle: 360deg; }
+}
+
+/* ---------- Outline that appears on hover and travels around the item ---------- */
+
+@media (prefers-reduced-motion: no-preference) and (not (-moz-pref("mod.zenanimations.no_outline"))) {
+  :root:not([customizing]) :is(
+    toolbarbutton:not(.subviewbutton, #scrollbutton-up, #scrollbutton-down),
+    .urlbar-page-action, .identity-box-button, .tab-stack, .urlbarView-row,
+    moz-button, button:not(.subviewbutton)
+  ):not([disabled])::after,
+  :root :is(.subviewbutton:not(#appMenu-fullscreen-button2), menuitem, menu):not([disabled])::before {
+    content: "";
+    position: absolute;
+    inset: var(--ms-ring-inset, 0);
+    margin: auto;
+    width: var(--ms-ring-size, auto);
+    height: var(--ms-ring-size, auto);
+    box-sizing: border-box;
+    border: var(--ms-ring-width) solid transparent;
+    border-radius: var(--ms-ring-radius, inherit);
+    pointer-events: none;
+    z-index: 1;
+    /* border-area paints only the edge, so nothing cuts off the glow below. */
+    background: conic-gradient(
+      from var(--ms-angle),
+      color-mix(in srgb, var(--ms-ring-color) 45%, transparent) 0% 15%,
+      var(--ms-ring-color) 55%,
+      var(--ms-ring-hot) 75% 85%,
+      color-mix(in srgb, var(--ms-ring-color) 45%, transparent) 100%
+    ) border-area;
+    filter:
+      drop-shadow(0 0 2px var(--ms-ring-color))
+      drop-shadow(0 0 var(--ms-glow-near, 5px) var(--ms-ring-color))
+      drop-shadow(0 0 var(--ms-glow-far, 10px) color-mix(in srgb, var(--ms-ring-color) var(--ms-glow-strength, 70%), transparent));
+    opacity: 0;
+    transition: opacity var(--ms-out) var(--ms-ease);
+    /* Paused until hovered, so idle buttons cost nothing. */
+    animation: ms-turn var(--ms-ring-time) linear infinite paused;
+  }
+
+  :root:not([customizing]) :is(
+    toolbarbutton:not(.subviewbutton, #scrollbutton-up, #scrollbutton-down),
+    .urlbar-page-action, .identity-box-button, .tab-stack, .urlbarView-row,
+    moz-button, button:not(.subviewbutton)
+  ):not([disabled]):hover::after,
+  :root :is(.subviewbutton:not(#appMenu-fullscreen-button2), menuitem, menu):not([disabled]):hover::before {
+    opacity: 1;
+    animation-play-state: running;
+  }
+
+  /* Give the outline something to attach to. :where() means any position
+     Zen sets itself still wins. */
+  :where(toolbarbutton, .urlbar-page-action, .identity-box-button, .tab-stack,
+    .urlbarView-row, moz-button, button, .subviewbutton, menuitem, menu) {
+    position: relative;
+  }
+
+  /* Follow the shape of the visible highlight, not the larger click area. */
+  :root toolbarbutton.toolbarbutton-1:not(.subviewbutton, #tabs-newtab-button)::after {
+    --ms-ring-size: min(100%, var(--toolbarbutton-icon-size, 100%));
+    --ms-ring-radius: var(--toolbarbutton-border-radius, 8px);
+  }
+  :root .tab-stack::after {
+    --ms-ring-inset: var(--tab-margin-block, 2px) 2px;
+    --ms-ring-radius: var(--border-radius-medium, 8px);
+    /* Tighter, because the tab list clips anything just below the last tab. */
+    --ms-glow-near: 2px;
+    --ms-glow-far: 3px;
+    --ms-glow-strength: 45%;
+  }
+  :root :is(.titlebar-button, .zen-raised-button, .zen-workspace-close-unpinned-tabs-button)::after {
+    --ms-ring-radius: 6px;
+  }
+  :root moz-button::after {
+    --ms-ring-radius: var(--button-border-radius, 8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- Icon buttons: toolbar, sidebar, spaces, extensions, split view ---------- */
+
+  :root:not([customizing]) toolbarbutton:not(
+    [disabled], .titlebar-button, .subviewbutton, .bookmark-item, .zen-raised-button,
+    #tabs-newtab-button, #scrollbutton-up, #scrollbutton-down
+  ) {
+    transition:
+      scale var(--ms-release) var(--ms-spring),
+      background-color var(--ms-out) var(--ms-ease),
+      opacity var(--ms-out) var(--ms-ease) !important;
+
+    &:hover {
+      scale: var(--ms-hover-scale) !important;
+      transition:
+        scale var(--ms-release) var(--ms-spring),
+        background-color var(--ms-in) var(--ms-ease),
+        opacity var(--ms-in) var(--ms-ease) !important;
+    }
+
+    /* These open on mouse down, so play the whole squeeze once as the panel
+       appears, then rest at normal size so the panel stays put. */
+    &[open] {
+      scale: 1 !important;
+      animation: ms-open var(--ms-release) var(--ms-ease);
+    }
+
+    &:active:hover:not([open]) {
+      scale: var(--ms-press-scale) !important;
+      transform: none !important; /* replaces Zen's own 0.95 press */
+      transition:
+        scale var(--ms-press) var(--ms-ease),
+        background-color var(--ms-press) var(--ms-ease) !important;
+    }
+  }
+
+  /* The highlight is painted on the icon inside the button, so fade it there. */
+  :root toolbarbutton > :is(.toolbarbutton-icon, .toolbarbutton-text, .toolbarbutton-badge-stack) {
+    transition:
+      background-color var(--ms-out) var(--ms-ease),
+      outline-color var(--ms-out) var(--ms-ease),
+      transform var(--ms-out) var(--ms-ease),
+      opacity var(--ms-out) var(--ms-ease) !important;
+  }
+  :root toolbarbutton:hover > :is(.toolbarbutton-icon, .toolbarbutton-text, .toolbarbutton-badge-stack) {
+    transition-duration: var(--ms-in) !important;
+  }
+
+  /* ---------- Wide buttons: New Tab, bookmarks, menu rows, dialog buttons ---------- */
+
+  :root:not([customizing]) :is(
+    #tabs-newtab-button, toolbarbutton.bookmark-item, .subviewbutton, moz-button, .footer-button
+  ):not([disabled]) {
+    transition:
+      scale var(--ms-release) var(--ms-spring),
+      background-color var(--ms-out) var(--ms-ease) !important;
+
+    &:hover {
+      scale: var(--ms-hover-scale-wide) !important;
+      transition:
+        scale var(--ms-release) var(--ms-spring),
+        background-color var(--ms-in) var(--ms-ease) !important;
+    }
+
+    &:active:hover {
+      scale: var(--ms-press-scale-wide) !important;
+      transform: none !important;
+      transition:
+        scale var(--ms-press) var(--ms-ease),
+        background-color var(--ms-press) var(--ms-ease) !important;
+    }
+  }
+
+  /* Share / screenshot / boost / bookmark buttons in the site panel. */
+  :root .zen-raised-button::before {
+    transition: transform var(--ms-release) var(--ms-spring) !important;
+  }
+  :root .zen-raised-button:active:hover::before {
+    transition: transform var(--ms-press) var(--ms-ease) !important;
+  }
+
+  /* ---------- Address bar buttons ---------- */
+
+  /* Zen hides these with a delayed visibility flip; --ms-flip keeps that working.
+     The unused #ms-outrank-other-mods id only raises priority, so Zen's hover
+     rule and mods that style these buttons by id do not cancel this. */
+  :root :is(.urlbar-page-action, .identity-box-button, #urlbar-zoom-button, #ms-outrank-other-mods#ms-outrank-other-mods#ms-outrank-other-mods) {
+    --ms-flip: 0.15s;
+    transition:
+      scale var(--ms-release) var(--ms-spring),
+      background-color var(--ms-out) var(--ms-ease),
+      opacity 0.15s,
+      visibility 0s linear var(--ms-flip) !important;
+
+    #navigator-toolbox[zen-has-implicit-hover="true"] &,
+    #urlbar[has-popup-open="true"] &,
+    :root[zen-has-empty-tab="true"] &,
+    &:is(:hover, [open], [showing]) {
+      --ms-flip: 0s;
+    }
+
+    &:hover {
+      scale: var(--ms-hover-scale);
+    }
+
+    &[open] {
+      scale: 1;
+      animation: ms-open var(--ms-release) var(--ms-ease);
+    }
+
+    &:active:hover:not([open]) {
+      scale: var(--ms-press-scale);
+      transform: none !important;
+      transition:
+        scale var(--ms-press) var(--ms-ease),
+        background-color var(--ms-press) var(--ms-ease) !important;
+    }
+  }
+
+  /* ---------- Tabs ---------- */
+
+  @media (not (-moz-pref("mod.zenanimations.compat", "share"))) {
+    :root .tab-background {
+      transition:
+        background-color var(--ms-out) var(--ms-ease),
+        box-shadow var(--ms-out) var(--ms-ease) !important;
+    }
+    :root .tabbrowser-tab:hover .tab-background {
+      transition-duration: var(--ms-in) !important;
+    }
+  }
+
+  /* Left alone while dragging, so tab reordering keeps Zen's own motion. */
+  #tabbrowser-tabs:not([movingtab]) .tabbrowser-tab {
+    transition:
+      scale var(--ms-release) var(--ms-spring),
+      var(--zen-tabbox-element-indent-transition) !important;
+
+    &:hover:not(:active) {
+      scale: var(--ms-hover-scale-wide);
+    }
+
+    &:active {
+      transition:
+        scale var(--ms-press) var(--ms-ease),
+        var(--zen-tabbox-element-indent-transition) !important;
+    }
+  }
+
+  /* A new tab drops into place. Zen marks a tab with an inline opacity only
+     while it is opening, so moving, pinning or splitting a tab never replays it. */
+  #tabbrowser-tabs .tabbrowser-tab > .tab-stack {
+    transition:
+      scale var(--ms-search-time) var(--ms-pop),
+      translate var(--ms-search-time) var(--ms-pop);
+  }
+  #tabbrowser-tabs .tabbrowser-tab[style*="opacity: 0"] > .tab-stack {
+    scale: 0.92;
+    translate: 0 -8px;
+    transition: none;
+  }
+
+  /* Close, reset and mute buttons inside a tab. */
+  #tabbrowser-tabs .tabbrowser-tab :is(.tab-close-button, .tab-reset-button, .tab-reset-pin-button, .tab-audio-button) {
+    transition:
+      scale var(--ms-release) var(--ms-spring),
+      background-color var(--ms-out) var(--ms-ease),
+      var(--zen-tabbox-element-indent-transition) !important;
+
+    &:hover {
+      scale: var(--ms-hover-scale) !important;
+    }
+
+    &:active:hover {
+      scale: var(--ms-press-scale) !important;
+      transition:
+        scale var(--ms-press) var(--ms-ease),
+        background-color var(--ms-press) var(--ms-ease) !important;
+    }
+  }
+
+  /* ---------- Window controls: the symbol moves, the click area stays put ---------- */
+
+  :root .titlebar-button {
+    transition: background-color var(--ms-out) var(--ms-ease) !important;
+
+    &::before {
+      transition: scale var(--ms-release) var(--ms-spring) !important;
+    }
+
+    &:hover {
+      transition-duration: var(--ms-in) !important;
+
+      &::before {
+        scale: var(--ms-hover-scale) !important;
+      }
+    }
+
+    &:active:hover::before {
+      scale: var(--ms-press-scale) !important;
+      transition: scale var(--ms-press) var(--ms-ease) !important;
+    }
+  }
+
+  /* ---------- Everything else that can be clicked ---------- */
+
+  /* Plain buttons, permission and notification icons, toggles, drop-downs.
+     Zen's own fades and slides are kept by listing their properties here. */
+  :root:not([customizing]) :is(
+    button:not(.subviewbutton, .footer-button, .zen-big-accent-button), [role="button"]:not(toolbarbutton, .tabbrowser-tab, .urlbar-page-action, .identity-box-button),
+    .notification-anchor-icon, .blocked-permission-icon, .urlbar-icon, .close-button,
+    #trust-icon-container, #tracking-protection-icon-container, .zen-workspace-scroll-to-tab,
+    .tab-group-label, moz-toggle, menulist, radio, checkbox
+  ):not([disabled]) {
+    transition:
+      scale var(--ms-release) var(--ms-spring),
+      background-color var(--ms-out) var(--ms-ease),
+      border-color var(--ms-out) var(--ms-ease),
+      box-shadow var(--ms-out) var(--ms-ease),
+      color var(--ms-out) var(--ms-ease),
+      filter var(--ms-out) var(--ms-ease),
+      transform var(--ms-out) var(--ms-ease),
+      opacity var(--ms-out) var(--ms-ease) !important;
+
+    &:hover {
+      scale: var(--ms-hover-scale-wide) !important;
+      transition-duration: var(--ms-release), var(--ms-in) !important;
+    }
+
+    &:active:hover {
+      scale: var(--ms-press-scale-wide) !important;
+      transition-duration: var(--ms-press) !important;
+      transition-timing-function: var(--ms-ease) !important;
+    }
+  }
+
+  /* ---------- Extensions ---------- */
+
+  /* Extension icons in the sidebar move as much as the other icons. */
+  :root #zen-overflow-extensions-list .unified-extensions-item-action-button {
+    --ms-press-scale-wide: var(--ms-press-scale);
+
+    &:hover:not(:active) {
+      scale: var(--ms-hover-scale) !important;
+    }
+  }
+
+  /* Tiles in the site panel: Zen grows and shrinks these with transform. */
+  :root #zen-site-data-addons :is(.unified-extensions-item, #zen-site-data-new-addon-button) {
+    transition:
+      transform var(--ms-release) var(--ms-spring),
+      background-color var(--ms-out) var(--ms-ease) !important;
+
+    &:active:hover {
+      transition-duration: var(--ms-press) !important;
+      transition-timing-function: var(--ms-ease) !important;
+    }
+  }
+
+  /* ---------- Menus ---------- */
+
+  :root :is(menuitem, menu) {
+    transition: background-color var(--ms-in) var(--ms-ease) !important;
+  }
+
+  /* ---------- Panels pop out: 3-dot menu, extensions, site info, downloads ---------- */
+
+  /* Optional: Windows cannot scale its blurred backdrop, so this swaps the blur
+     for a solid background and lets the whole panel grow out of its button. */
+  @media (-moz-platform: windows) and (-moz-pref("mod.zenanimations.panel_solid")) {
+    :root panel[type="arrow"]:not(#feature-callout, #ms-outrank-other-mods) {
+      appearance: none !important;
+      /* Painted here because mods cannot restyle the panel's inner box, which
+         Zen keeps square. */
+      background-color: light-dark(rgb(250, 250, 250), rgb(32, 32, 34)) !important;
+      border: 1px solid light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.14)) !important;
+      border-radius: 12px !important;
+      overflow: clip !important;
+      --panel-background-color: transparent !important;
+      --panel-border-color: transparent !important;
+      --panel-box-shadow-margin: 0px !important;
+      --panel-box-shadow: none !important;
+      transform-origin: var(--ms-from-origin) !important;
+
+      &:not([animate="false"]) {
+        transition:
+          transform var(--ms-panel-time) var(--ms-from-ease),
+          opacity 0.12s var(--ms-ease) !important;
+      }
+
+      &:not([animate="open"], [animate="false"]) {
+        transform: var(--ms-from) !important;
+      }
+
+      &[animate="cancel"] {
+        transition:
+          transform var(--ms-close-time) var(--ms-close-ease),
+          opacity var(--ms-close-time) var(--ms-close-ease) !important;
+      }
+    }
+
+  }
+
+  /* Default: the glass fades while everything on it moves. Zen waits for the
+     panel's own fade to finish before removing it, which leaves time to close. */
+  @media (not (-moz-pref("mod.zenanimations.panel_solid"))) {
+    :root panel[type="arrow"]:not(#feature-callout, #ms-outrank-other-mods) {
+      transform: none !important;
+      transition: opacity 0.1s linear !important;
+
+      &[animate="cancel"] {
+        transition: opacity var(--ms-close-time) var(--ms-close-ease) !important;
+      }
+
+      > :is(panelmultiview, vbox, hbox, stack, browser) {
+        transform-origin: var(--ms-from-origin);
+      }
+      &[animate="open"] > :is(panelmultiview, vbox, hbox, stack, browser) {
+        animation: ms-open-in var(--ms-panel-time) var(--ms-from-ease);
+      }
+      &[animate="cancel"] > :is(panelmultiview, vbox, hbox, stack, browser) {
+        animation: ms-close-out var(--ms-close-time) var(--ms-close-ease) forwards;
+      }
+    }
+  }
+
+  /* ---------- New pages drop down into view ---------- */
+
+  /* Plays once, when a tab's page is first created; not on every tab switch. */
+  @media (not (-moz-pref("mod.zenanimations.compat", "share"))) {
+    .browserStack {
+      transform-origin: top center;
+      animation: ms-page-in var(--ms-page-time) var(--ms-page-ease);
+    }
+  }
+
+  /* ---------- Search bar pops out when it opens ---------- */
+
+  /* Zen centres it with translate, so scale and opacity are free to use. */
+  #urlbar[breakout-extend][zen-floating-urlbar="true"] {
+    transform-origin: top center;
+    animation: ms-search-in var(--ms-search-time) var(--ms-from-ease);
+  }
+  /* Fade the parts, not the whole bar: fading the bar would switch off its blur. */
+  #urlbar[breakout-extend][zen-floating-urlbar="true"] > :is(.urlbar-background, .urlbar-input-container, .urlbarView) {
+    animation: ms-fade 0.15s var(--ms-ease);
+  }
+  /* Closing: Zen puts the search bar back in the sidebar at once, so an empty
+     pane of the same glass takes its place and plays the way out. While the bar
+     is open the pane waits behind it, clipped away. */
+  #zen-main-app-wrapper::after {
+    content: "";
+    position: fixed;
+    z-index: 1000;
+    top: calc(50vh - 166px);
+    left: 50%;
+    margin-left: calc(var(--ms-pane-width) / -2);
+    width: var(--ms-pane-width);
+    --ms-pane-width: min(100vw / 1.5, 750px);
+    height: 0;
+    border-radius: 15px;
+    pointer-events: none;
+    background-color: color-mix(in srgb, var(--ms-glass-base) var(--ms-glass), transparent);
+    backdrop-filter: var(--ms-glass-filter);
+    transform-origin: top center;
+    transform: var(--ms-from);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      transform var(--ms-close-time) var(--ms-close-ease),
+      opacity var(--ms-close-time) var(--ms-close-ease),
+      height 0s var(--ms-close-time),
+      visibility 0s var(--ms-close-time);
+  }
+  :root:has(#urlbar[breakout-extend][zen-floating-urlbar="true"]) #zen-main-app-wrapper::after {
+    height: calc(84px + var(--ms-pane-rows, 0) * 49px);
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    clip-path: inset(50%);
+    transition: none;
+  }
+  /* Zen shows five results and scrolls the rest. */
+  :root:has(#urlbar[breakout-extend] .urlbarView-row:nth-child(1)) { --ms-pane-rows: 1; }
+  :root:has(#urlbar[breakout-extend] .urlbarView-row:nth-child(2)) { --ms-pane-rows: 2; }
+  :root:has(#urlbar[breakout-extend] .urlbarView-row:nth-child(3)) { --ms-pane-rows: 3; }
+  :root:has(#urlbar[breakout-extend] .urlbarView-row:nth-child(4)) { --ms-pane-rows: 4; }
+  :root:has(#urlbar[breakout-extend] .urlbarView-row:nth-child(5)) { --ms-pane-rows: 5; }
+
+  #urlbar[breakout-extend]:not([zen-floating-urlbar="true"]) {
+    animation: ms-search-grow var(--ms-search-time) var(--ms-pop);
+  }
+
+  /* ---------- Address bar results ---------- */
+
+  :root .urlbarView-row {
+    transition: background-color var(--ms-in) var(--ms-ease) !important;
+  }
+}
+
+/* ---------- Working with other mods ---------- */
+
+/* "Share": backgrounds, blur, tab colours and page motion are left to other
+   mods (see the "compat" checks above). The closing search pane then uses a
+   plain colour, because the glass behind it is no longer ours. */
+@media (-moz-pref("mod.zenanimations.compat", "share")) {
+  #zen-main-app-wrapper::after {
+    background-color: light-dark(rgba(255, 255, 255, 0.9), rgba(26, 26, 26, 0.85));
+    backdrop-filter: none;
+  }
+}
+
+/* Automatic: adjustments for Transparent Zen by sameerasw. It defines the
+   variable below only while it is switched on, so this follows it live. */
+@keyframes ms-page-move {
+  from { transform: var(--ms-page-from); }
+}
+@media (not (-moz-pref("mod.zenanimations.compat", "off"))) and (not (-moz-pref("mod.zenanimations.compat", "share"))) {
+  @container style(--mod-sameerasw-zen-animation-smoothness) {
+    /* Its tab switch effect already fades the page: only move it. */
+    @media (-moz-pref("mod.sameerasw.zen_tab_switch_anim")) and (prefers-reduced-motion: no-preference) {
+      .browserStack {
+        animation-name: ms-page-move;
+      }
+    }
+
+    /* Its zoom effect already blurs and dims the page behind the search bar. */
+    @media (-moz-pref("mod.sameerasw.zen_urlbar_zoom_anim")) {
+      :root #urlbar[breakout-extend] {
+        --ms-glass-filter: blur(24px) saturate(1.2);
+      }
+      #zen-main-app-wrapper::after {
+        --ms-glass-filter: blur(24px) saturate(1.2);
+      }
+    }
+
+    /* Its own window colour or picture is shown at full strength. */
+    @media (-moz-pref("mod.sameerasw.zen_bg_color_enabled")) or (-moz-pref("mod.sameerasw.zen_bg_img_enabled")) {
+      :root #zen-browser-background {
+        opacity: 1;
+      }
+    }
+
+    /* Its Push and Mask sidebars bring their own background. */
+    :root:has([mod-sameerasw_zen_compact_sidebar_type="1"], [mod-sameerasw_zen_compact_sidebar_type="2"])
+      .zen-toolbar-background:not(#ms-outrank-other-mods) {
+      background-color: color-mix(in srgb, var(--arrowpanel-background) 30%, transparent) !important;
+      backdrop-filter: none !important;
+
+      &::after {
+        display: block !important;
+      }
+    }
+  }
+}

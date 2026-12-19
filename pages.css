@@ -1,0 +1,62 @@
+/* Zen Animations: web pages.
+ *
+ * Pages fade in, and search results rise into place one after another.
+ * Nothing here is !important, so a site's own animations always win, and each
+ * animation leaves no trace once it has played.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes za-page {
+    from { opacity: 0; }
+  }
+  @keyframes za-result {
+    from { opacity: 0; translate: 0 22px; scale: 0.96; }
+    70% { opacity: 1; translate: 0 -2px; scale: 1.004; }
+  }
+
+  /* Only fade whole pages: moving them would shake menus that stick to the screen. */
+  @-moz-document url-prefix("http") {
+    body {
+      animation: za-page 0.35s ease-out;
+    }
+  }
+
+  /* Search engines and YouTube: one result at a time. */
+  @-moz-document regexp("https://(www\\.)?google\\.[a-z.]+/search.*"),
+    regexp("https://([a-z]+\\.)?bing\\.com/search.*"),
+    regexp("https://([a-z]+\\.)?duckduckgo\\.com/.*"),
+    url-prefix("https://search.brave.com/"),
+    url-prefix("https://www.ecosia.org/search"),
+    regexp("https://([a-z0-9-]+\\.)?startpage\\.com/.*"),
+    url-prefix("https://www.youtube.com/") {
+    :is(
+      #rso > div, #rso .MjjYud,
+      #b_results > li,
+      [data-testid="mainline"] > ol > li, #links > .result,
+      #mixed-main > .snippet, #results > .snippet,
+      .mainline__result-wrapper,
+      .w-gl > .result,
+      ytd-search ytd-video-renderer, ytd-rich-item-renderer
+    ) {
+      animation: za-result 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+      &:nth-child(2) { animation-delay: 0.08s; }
+      &:nth-child(3) { animation-delay: 0.16s; }
+      &:nth-child(4) { animation-delay: 0.24s; }
+      &:nth-child(5) { animation-delay: 0.32s; }
+      &:nth-child(6) { animation-delay: 0.4s; }
+      &:nth-child(7) { animation-delay: 0.48s; }
+      &:nth-child(8) { animation-delay: 0.56s; }
+      &:nth-child(9) { animation-delay: 0.64s; }
+      &:nth-child(10) { animation-delay: 0.72s; }
+      /* Later results follow the first ten; YouTube keeps loading more as you
+         scroll, so there they must not wait. */
+      &:nth-child(n + 11):not(ytd-video-renderer, ytd-rich-item-renderer) { animation-delay: 0.8s; }
+    }
+
+    /* A wrapper holding the whole list must not animate on top of its items. */
+    #rso > div:has(.MjjYud) {
+      animation: none;
+    }
+  }
+}
