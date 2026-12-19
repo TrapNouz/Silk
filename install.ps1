@@ -1,4 +1,4 @@
-# Adds Zen Animations to Zen's Mods page (or removes it with -Uninstall).
+# Adds Silk to Zen's Mods page (or removes it with -Uninstall).
 param([string]$ProfilePath, [switch]$Uninstall)
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -90,5 +90,5 @@ if ($Uninstall) {
   Write-Utf8 $userJs ($js + $pref + "`n")
 }
 
-if ($Uninstall) { Write-Host 'Zen Animations removed. Restart Zen.' }
-else { Write-Host 'Zen Animations installed. Restart Zen, then look in Settings > Zen Mods.' }
+if ($Uninstall) { Write-Host 'Silk removed. Restart Zen.' }
+else { Write-Host 'Silk installed. Restart Zen, then look in Settings > Zen Mods.' }

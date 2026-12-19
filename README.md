@@ -1,4 +1,4 @@
-# Zen Animations
+# Silk
 
 ![Search bar with see-through blur](assets/search-blur.png)
 
@@ -13,7 +13,7 @@ Made for and tested on Zen 1.26b (Windows 11).
 ## Install with Sine
 
 1. Install [Sine](https://github.com/CosmoCreeper/Sine).
-2. In the Sine settings, add this repository: `TrapNouz/zen-animations`.
+2. In the Sine settings, add this repository: `TrapNouz/Silk`.
 
 Sine also loads the web page animations, so nothing else is needed.
 
@@ -44,7 +44,7 @@ Pages fade in, and results on Google, Bing, DuckDuckGo, Brave Search, Ecosia, St
 - **Working with other mods:**
   - Automatic adjusts itself while Transparent Zen is on, so effects are not applied twice.
   - "Let other mods control backgrounds and pages" leaves blur, backgrounds, tab colours and page motion to other mods and keeps only buttons, outline, menus, search bar and tab motion. Use it when another theme mod looks wrong.
-  - "Zen Animations always wins" turns the adjustments off.
+  - "Silk always wins" turns the adjustments off.
 
 ## Credits
 
